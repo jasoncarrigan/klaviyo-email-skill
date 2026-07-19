@@ -2,15 +2,14 @@
 name: ecom-klaviyo-email
 description: >-
   Build one high-converting, on-brand HTML campaign email for an e-commerce store and deploy it to Klaviyo as a
-  ready-to-review DRAFT (audience left as a clearly-marked placeholder so nothing sends by accident). The user supplies
-  a product page (PDP) or collection/listing page (PLP) link plus the email type; the skill learns the brand, reads the
-  page, researches the customer and the competition, mines the store's own Klaviyo performance for what already works,
-  writes the copy, generates an AI hero image plus real product photos, assembles bulletproof email HTML, and creates
-  the draft. It also hands back two paste-ready Klaviyo audience prompts (one targeted, one broad). Use this whenever
-  the user wants to create, build, draft, design, or generate a campaign email, daily email, product email, promo
-  email, launch email, or newsletter for their online store — even if they don't say "Klaviyo." Trigger on phrases like
-  "build a campaign email for my daily send featuring this product," "make me an email for this collection," "draft
-  this week's newsletter," or "I need a promo email," especially when a store URL is provided.
+  ready-to-review DRAFT (audience left as a clearly-marked placeholder so nothing sends by accident). From a product
+  (PDP) or collection (PLP) link plus the email type, the skill learns the brand, reads the page, researches the
+  customer and competition, mines the store's Klaviyo performance, writes copy, generates an AI hero image plus real
+  product photos, assembles bulletproof email HTML, and creates the draft — plus two paste-ready Klaviyo audience
+  prompts (targeted and broad). Use whenever the user wants to create, build, draft, design, or generate a campaign
+  email, daily email, product email, promo email, launch email, or newsletter for their store — even without saying
+  "Klaviyo," e.g. "build a campaign email for my daily send," "make an email for this collection," "draft this week's
+  newsletter," or "I need a promo email," especially with a store URL.
 ---
 
 # The Klaviyo Email Engine
