@@ -211,17 +211,17 @@ Print the Email Brief before building.
 ## PHASE 7 — Source & generate imagery
 
 Use **both** real product photos and an AI hero (see `references/image-generation.md` for the full prompting guide and
-the Gemini API pattern).
+the Higgsfield tool flow).
 
 - **Real product photos** — from Phase 2. Used in the product block(s) / collection grid.
-- **AI hero image (Gemini / Nano Banana)** — one lifestyle/hero image in the brand's color world, generated with the
-  **real product photo as the first, required reference** so the product stays accurate. Wide ratio (e.g. 1200×600).
-  Keep text out of the image — the headline goes in the HTML so it stays crisp and accessible. Tavily can supply style
-  references.
+- **AI hero image (Nano Banana Pro, via Higgsfield)** — one lifestyle/hero image in the brand's color world, generated
+  with the **real product photo as the first, required reference** so the product stays accurate. Wide ratio (e.g.
+  1200×600 → `aspect_ratio "16:9"`). Keep text out of the image — the headline goes in the HTML so it stays crisp and
+  accessible. Tavily can supply style references.
 - **Host every image at a public URL** (Klaviyo image upload) before putting it in the HTML — emails can't embed local
   files.
 
-If `GEMINI_API_KEY` isn't set, skip the AI hero, use product photos only, and tell the user.
+If the Higgsfield connector isn't available, skip the AI hero, use product photos only, and tell the user.
 
 ---
 
@@ -281,8 +281,9 @@ Hand the user, clearly laid out:
 
 ## Environment handling
 
-- **`GEMINI_API_KEY`** (required for the AI hero) — if missing, skip the hero, use product photos only, still finish
-  the email.
+- **Higgsfield connector** (required for the AI hero) — the hero is generated through the Higgsfield MCP; no API key. If
+  Higgsfield isn't connected, skip the hero, use product photos only, still finish the email. (`GEMINI_API_KEY` is no
+  longer used.)
 - **`TAVILY_API_KEY`** (optional) — fall back to WebSearch for research and reference imagery.
 - **`SCRAPE_CREATORS_API_KEY`** (optional) — fall back to WebSearch for competitor research.
 - **Klaviyo** (required for Phase 4 analysis and Phase 9 deploy) — prefer a connected Klaviyo MCP/connector; otherwise
@@ -315,4 +316,4 @@ Hand the user, clearly laid out:
   audience, image hosting, via MCP or REST.
 - `references/email-html.md` — email best-practice principles that guide block styling (and an optional local HTML
   preview).
-- `references/image-generation.md` — how to prompt Gemini / Nano Banana for the hero image, with the API pattern.
+- `references/image-generation.md` — how to prompt Nano Banana Pro (via Higgsfield) for the hero image, with the tool flow.

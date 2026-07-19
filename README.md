@@ -12,7 +12,7 @@
 
 Claude will:
 
-1. Tell you the 4 API keys you need (links below).
+1. Tell you the API keys you need (links below) — images need none, they run through the Higgsfield connector.
 2. Give you the commands to store each key in your **macOS Keychain** (encrypted at rest), plus one line for your shell config that reads them back into env vars at session start.
 3. Tell you to restart once, and you're done.
 
@@ -20,16 +20,16 @@ Claude will:
 
 ---
 
-## 🔑 The 4 Keys You'll Need
+## 🔑 What it connects to
 
-| # | Provider | What it does | Env var | Get key |
-| --- | --- | --- | --- | --- |
-| 1 | **Klaviyo** | Reads past performance + creates the draft campaign | `KLAVIYO_API_KEY` | [klaviyo.com](https://www.klaviyo.com) → Settings → API Keys |
-| 2 | **Google AI Studio** | Hero image generation (Nano Banana 2 / Gemini) | `GEMINI_API_KEY` | [aistudio.google.com/apikey](https://aistudio.google.com/apikey) |
-| 3 | **Tavily** | Customer research + reference imagery | `TAVILY_API_KEY` | [tavily.com](https://tavily.com) |
-| 4 | **Scrape Creators** | Competitor email/ad research (Facebook Ads Library) | `SCRAPE_CREATORS_API_KEY` | [scrapecreators.com](https://scrapecreators.com) |
+| # | Provider | What it does | How it connects |
+| --- | --- | --- | --- |
+| 1 | **Klaviyo** | Reads past performance + creates the draft campaign | `KLAVIYO_API_KEY`, or a connected Klaviyo MCP |
+| 2 | **Higgsfield** | Hero image generation (Nano Banana Pro) | Higgsfield MCP connector — **no API key** |
+| 3 | **Tavily** | Customer research + reference imagery | `TAVILY_API_KEY` (optional) |
+| 4 | **Scrape Creators** | Competitor email/ad research (Facebook Ads Library) | `SCRAPE_CREATORS_API_KEY` (optional) |
 
-**Klaviyo** and **Gemini** are the workhorses. Tavily and Scrape Creators sharpen the research but **fall back to Claude's built-in web search** if you skip them. If a Klaviyo MCP/connector is already connected, the skill prefers it and you may not need the raw Klaviyo key.
+**Klaviyo** and **Higgsfield** are the workhorses — Klaviyo for the draft + performance data, Higgsfield for the hero image (no key). Tavily and Scrape Creators sharpen the research but **fall back to Claude's built-in web search** if you skip them. If a Klaviyo MCP/connector is already connected, the skill prefers it and you may not need the raw Klaviyo key.
 
 ---
 
@@ -91,7 +91,6 @@ Then store your keys. **Don't put them as plaintext in `~/.zshrc`** — that fil
 
 ```
 security add-generic-password -U -a "$USER" -s KLAVIYO_API_KEY        -w 'pk_...'
-security add-generic-password -U -a "$USER" -s GEMINI_API_KEY         -w 'AIza...'
 security add-generic-password -U -a "$USER" -s TAVILY_API_KEY         -w 'tvly-...'   # optional
 security add-generic-password -U -a "$USER" -s SCRAPE_CREATORS_API_KEY -w '...'        # optional
 ```
@@ -99,7 +98,7 @@ security add-generic-password -U -a "$USER" -s SCRAPE_CREATORS_API_KEY -w '...' 
 **2. Read them into env vars at session start.** Add this to `~/.zshrc` (or `~/.bashrc`) — it loads the keys but never stores their values in the file:
 
 ```
-for k in KLAVIYO_API_KEY GEMINI_API_KEY TAVILY_API_KEY SCRAPE_CREATORS_API_KEY; do
+for k in KLAVIYO_API_KEY TAVILY_API_KEY SCRAPE_CREATORS_API_KEY; do
   v=$(security find-generic-password -a "$USER" -s "$k" -w 2>/dev/null) && export "$k=$v"
 done
 unset k v
@@ -111,7 +110,7 @@ Restart Claude (the **Code** tab of Claude Desktop, or the `claude` CLI) and run
 
 > **Not on macOS?** There's no Keychain. Keep the keys in a separate file your shell sources — e.g. `~/.config/ecom-klaviyo/secrets.env` with `chmod 600` and gitignored — and add `[ -f ~/.config/ecom-klaviyo/secrets.env ] && source ~/.config/ecom-klaviyo/secrets.env` to `~/.bashrc`. Still better than inlining keys into the dotfile itself, and never commit the secrets file.
 
-> **Note:** this skill runs in **Claude Code** (the Code tab of the Claude desktop app, or the CLI) — it needs network access to reach Gemini, Tavily, and Scrape Creators. It won't run in Cowork's sandbox.
+> **Where it runs:** the hero image now goes through the Higgsfield connector (no Gemini key), so image generation works anywhere Higgsfield is connected — Claude Desktop, Cowork, or the CLI. The optional Tavily / Scrape Creators keys just sharpen research; without them the skill falls back to web search.
 
 ---
 
@@ -130,7 +129,7 @@ These are personal to your store and are **git-ignored** — they never get comm
 ## 💸 Cost to run
 
 - Claude Pro/Max: required to run skills.
-- Gemini image generation: free tier covers casual use, then ~$0.03 / image.
+- Image generation: runs on your Higgsfield plan credits (no separate Gemini key or bill).
 - Tavily: free tier (1,000 searches/mo) is plenty.
 - Scrape Creators: ~$29/mo (optional).
 - Klaviyo: your existing plan.

@@ -1,13 +1,13 @@
-# Generating the email hero with Gemini / Nano Banana
+# Generating the email hero with Nano Banana Pro (via Higgsfield)
 
 The email needs **one** strong hero image — a branded lifestyle shot, not a plain product-on-white. The real product
-photo is a non-negotiable reference so the product renders accurately. Model: `gemini-3-pro-image-preview` (Nano Banana
-2), key `GEMINI_API_KEY`.
+photo is a non-negotiable reference so the product renders accurately. Model: `nano_banana_pro` (Google's Nano Banana —
+image-to-image, up to 4K), run through the **Higgsfield MCP connector** — no API key.
 
 ## The one rule that matters most
 
 **The real product photo (from Phase 2) is the first reference image in the generation call.** Without it the model
-invents the packaging/shape. Tell the model explicitly:
+invents the packaging/shape. Tell the model explicitly in the prompt:
 
 > "REFERENCE IMAGE 1 is the ACTUAL product. Reproduce it with photographic accuracy — exact shape, materials, colors,
 > branding, and any text/logos must match. Do not redesign it."
@@ -37,48 +37,25 @@ list.
 10. **Anti-generic close** — "This must not look like a generic stock photo or a product-on-countertop shot. It should
     look like a bold, high-budget brand campaign."
 
-## API pattern
+## Tool flow (Higgsfield)
 
-```python
-import json, urllib.request, base64, ssl, os
+No REST call and no key — generate through the Higgsfield MCP tools:
 
-api_key = os.environ['GEMINI_API_KEY']
-ctx = ssl.create_default_context()
-
-def load_ref(path):
-    with open(path, 'rb') as f:
-        return base64.b64encode(f.read()).decode()
-
-product   = load_ref('email-workspace/RUN/images/product-original.png')   # REQUIRED, first
-style_ref = load_ref('email-workspace/RUN/images/style-ref.jpg')          # optional
-
-prompt = """YOUR DETAILED ART-DIRECTION PROMPT HERE"""
-
-payload = json.dumps({
-    'contents': [{'parts': [
-        {'text': prompt},
-        {'inlineData': {'mimeType': 'image/png',  'data': product}},
-        {'inlineData': {'mimeType': 'image/jpeg', 'data': style_ref}}
-    ]}],
-    'generationConfig': {
-        'responseModalities': ['TEXT', 'IMAGE'],
-        'imageConfig': {'aspectRatio': '16:9'}   # wide hero
-    }
-}).encode()
-
-url = f'https://generativelanguage.googleapis.com/v1beta/models/gemini-3-pro-image-preview:generateContent?key={api_key}'
-req = urllib.request.Request(url, data=payload, headers={'Content-Type': 'application/json'})
-data = json.loads(urllib.request.urlopen(req, timeout=180, context=ctx).read())
-
-for part in data.get('candidates', [{}])[0].get('content', {}).get('parts', []):
-    if 'inlineData' in part:
-        with open('email-workspace/RUN/images/hero.png', 'wb') as f:
-            f.write(base64.b64decode(part['inlineData']['data']))
-```
+1. **Turn each reference into a Higgsfield `media_id`.** Product photo first: `media_import_url` if you have its web URL,
+   otherwise `media_upload` for the local `email-workspace/RUN/images/product-original.png`. Same for the optional style
+   reference(s).
+2. **Call `generate_image`** with:
+   - `model`: `"nano_banana_pro"`
+   - `prompt`: your art-directed prompt above, with the reference labels.
+   - `medias`: the product `media_id` **first**, then style — each `{ "value": "<media_id>", "role": "image" }`. The
+     product photo is always first; it's the locked reference that keeps the product accurate.
+   - `params`: `aspect_ratio "16:9"` (wide hero) and `resolution "2k"`.
+3. **Retrieve** — poll `job_status` until the job completes, then pull the image via `reveal_generation` and save it to
+   `email-workspace/RUN/images/hero.png`.
 
 After generating, **host the hero** (Klaviyo image upload — see `klaviyo-deploy.md`) and use the returned URL in the
-HTML. Model names and config fields evolve; if a call is rejected, check the current Gemini image API and adjust the
-model id or `generationConfig` shape — the workflow (product-as-first-reference → art-directed prompt → host → embed)
-stays the same.
+HTML. Tool names/params evolve; if a call is rejected, call `models_explore` (`action: get`, `model_id: nano_banana_pro`)
+to check the current `medias` roles and `aspect_ratios`, then adjust — the workflow (product-as-first-reference →
+art-directed prompt → host → embed) stays the same. Preflight credit cost anytime with `generate_image` + `get_cost: true`.
 
-If `GEMINI_API_KEY` is unset, skip the hero, use a strong real product photo in its place, and tell the user.
+If the Higgsfield connector isn't available, skip the hero, use a strong real product photo in its place, and tell the user.
